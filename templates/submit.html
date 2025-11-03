@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Daily submission</h1>
+<form class="card" method="post" enctype="multipart/form-data">
+  <label>Submission for date
+    <input type="date" name="for_date" required
+           max="{{ today }}" min="{{ yesterday }}" value="{{ today }}">
+    <div class="muted">You can submit for <strong>today</strong> or <strong>yesterday</strong> (yesterday will be marked as delayed).</div>
+  </label>
+
+  <label>Screen time today
+    <div class="row">
+      <input type="number" name="hours" min="0" max="24" placeholder="hours" required />
+      <input type="number" name="minutes" min="0" max="59" placeholder="minutes" required />
+    </div>
+  </label>
+
+  <label>Proof photo (screenshot or device photo)
+    <input type="file" name="photo" accept="image/png,image/jpeg" required />
+  </label>
+
+  <div id="heavyBlock" style="display:none">
+  <p class="warn"><strong>Over 8 hours today.</strong> Please write a short note (any length). Video is optional.</p>
+  <label>Reflection note
+    <textarea id="essay" name="essay" rows="3" placeholder="{{ heavy_prompt }}"></textarea>
+  </label>
+  <label>Speech video (optional)
+    <input id="video" type="file" name="video" accept="video/mp4,video/webm,video/quicktime" />
+  </label>
+</div>
+
+  <button type="submit">Save</button>
+</form>
+
+<script>
+  const h = document.querySelector('input[name="hours"]');
+  const m = document.querySelector('input[name="minutes"]');
+  const heavy = document.getElementById('heavyBlock');
+  const essay = document.getElementById('essay');
+
+  function totalMinutes(){
+    const hh = parseInt(h.value || '0', 10);
+    const mm = parseInt(m.value || '0', 10);
+    return (isNaN(hh)?0:hh)*60 + (isNaN(mm)?0:mm);
+  }
+  function updateUI(){
+    const over8 = totalMinutes() > 480;
+    heavy.style.display = over8 ? 'block' : 'none';
+    if (essay) essay.toggleAttribute('required', over8);
+  }
+  h.addEventListener('input', updateUI);
+  m.addEventListener('input', updateUI);
+  updateUI();
+</script>
+
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="hero-title">OSEL'S PERSONAL FITNESS MONITOR WEBAPP — By CJ</h1>
+
+<div class="banner">
+  <strong>Challenge for this week:</strong>
+  <span>{{ banner }}</span>
+</div>
+
+<section class="grid-2">
+  <div class="card">
+    <h2>Your week at a glance</h2>
+    <canvas id="weekChart"></canvas>
+  </div>
+  <div class="card">
+    <h2>Weekly insights</h2>
+    {% if insights.avg_hours is none %}
+      <p>No submissions yet—start with today’s check-in!</p>
+    {% else %}
+      <ul>
+        <li><strong>Average:</strong> {{ insights.avg_hours }} h/day</li>
+        <li><strong>Under 5h days:</strong> {{ insights.under5_days }} / 7</li>
+        <li><strong>Over 8h days:</strong> {{ insights.over8_days }} / 7</li>
+        <li><strong>Best day:</strong> {{ insights.best_day.date }} ({{ insights.best_day.hours }} h)</li>
+        <li><strong>Toughest day:</strong> {{ insights.toughest_day.date }} ({{ insights.toughest_day.hours }} h)</li>
+        <li><strong>Streak under 5h:</strong> {{ insights.streak_under5 }} day(s)</li>
+      </ul>
+      <p class="muted">Coach says: {{ insights.note }}</p>
+      {% if weekly_note %}
+        <p class="muted"><strong>Admin says:</strong> {{ weekly_note }}</p>
+      {% endif %}
+    {% endif %}
+    {% set today_idx = days|length - 1 %}
+    {% set today_mins = minutes[today_idx] %}
+    {% if today_mins is not none %}
+      <a class="btn" href="{{ url_for('submit') }}">Update today</a>
+    {% else %}
+      <a class="btn" href="{{ url_for('submit') }}">Submit today</a>
+    {% endif %}
+  </div>
+</section>
+
+<script>
+  const labels = {{ days|tojson }};
+  const data = {{ minutes|tojson }}.map(v => v === null ? null : Math.round(v/60*100)/100);
+  const ctx = document.getElementById('weekChart');
+  const chart = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets: [{ label: 'Hours per day', data, spanGaps: true }] },
+    options: { scales: { y: { title: { text: 'Hours', display: true }, suggestedMin: 0, suggestedMax: 10 } } }
+  });
+</script>
+{% endblock %}

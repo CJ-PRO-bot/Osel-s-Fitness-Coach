@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Admin</h1>
+
+<form method="post" class="card">
+  <label>Challenge banner (shown on dashboard)
+    <textarea name="banner" rows="3">{{ banner }}</textarea>
+  </label>
+  <button type="submit">Save banner</button>
+</form>
+
+<div class="card">
+  <h2>Users & Roles</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Admin?</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.id }}</td><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ 'Yes' if u.is_admin else 'No' }}</td>
+        <td>
+          {% if current_user.id != u.id %}
+          <form method="post" style="display:inline">
+            <input type="hidden" name="toggle_user_id" value="{{ u.id }}" />
+            <button>Toggle admin</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Feed a full week (bulk backfill)</h2>
+  <form method="post">
+    <input type="hidden" name="bulk_week" value="1">
+    <label>User
+      <select name="week_user_id" required>
+        {% for u in users %}
+          <option value="{{ u.id }}">{{ u.name }} ({{ u.email }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Week start (Monday recommended)
+      <input type="date" name="week_start" required>
+    </label>
+    <div class="row">
+      <label style="flex:1">Day 1 (Mon) - Hours<input type="number" name="d0_h" min="0" max="24"></label>
+      <label style="flex:1">Minutes<input type="number" name="d0_m" min="0" max="59"></label>
+    </div>
+    <div class="row">
+      <label style="flex:1">Day 2 (Tue) - Hours<input type="number" name="d1_h" min="0" max="24"></label>
+      <label style="flex:1">Minutes<input type="number" name="d1_m" min="0" max="59"></label>
+    </div>
+    <div class="row">
+      <label style="flex:1">Day 3 (Wed) - Hours<input type="number" name="d2_h" min="0" max="24"></label>
+      <label style="flex:1">Minutes<input type="number" name="d2_m" min="0" max="59"></label>
+    </div>
+    <div class="row">
+      <label style="flex:1">Day 4 (Thu) - Hours<input type="number" name="d3_h" min="0" max="24"></label>
+      <label style="flex:1">Minutes<input type="number" name="d3_m" min="0" max="59"></label>
+    </div>
+    <div class="row">
+      <label style="flex:1">Day 5 (Fri) - Hours<input type="number" name="d4_h" min="0" max="24"></label>
+      <label style="flex:1">Minutes<input type="number" name="d4_m" min="0" max="59"></label>
+    </div>
+    <div class="row">
+      <label style="flex:1">Day 6 (Sat) - Hours<input type="number" name="d5_h" min="0" max="24"></label>
+      <label style="flex:1">Minutes<input type="number" name="d5_m" min="0" max="59"></label>
+    </div>
+    <div class="row">
+      <label style="flex:1">Day 7 (Sun) - Hours<input type="number" name="d6_h" min="0" max="24"></label>
+      <label style="flex:1">Minutes<input type="number" name="d6_m" min="0" max="59"></label>
+    </div>
+
+    <label>Admin weekly note (optional)
+      <textarea name="week_note" rows="4" placeholder="Encouragement or guidance for this week..."></textarea>
+    </label>
+    <button type="submit">Save week</button>
+  </form>
+  <p class="muted">Only filled rows will be saved. Backfilled entries are marked as delayed and appear on the user’s weekly graph.</p>
+</div>
+
+<div class="card">
+  <h2>Delayed submissions (last 14 days)</h2>
+  {% if not delayed %}
+    <p>No delayed items in the last 14 days 🎉</p>
+  {% else %}
+    <table>
+      <thead><tr><th>Date</th><th>User</th><th>Minutes</th></tr></thead>
+      <tbody>
+        {% for s in delayed %}
+          <tr>
+            <td>{{ s.date }}</td>
+            <td>{{ s.user.name }} ({{ s.user.email }})</td>
+            <td>{{ (s.minutes//60) }}h {{ (s.minutes%60) }}m</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Recent submissions</h2>
+  {% if not recent_subs %}
+    <p>No submissions yet.</p>
+  {% else %}
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th><th>User</th><th>Time</th><th>Category</th><th>Delayed</th><th>Photo</th><th>Video</th><th>Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in recent_subs %}
+        <tr>
+          <td>{{ s.date }}</td>
+          <td>{{ s.user.name }} ({{ s.user.email }})</td>
+          <td>{{ (s.minutes//60) }}h {{ (s.minutes%60) }}m</td>
+          <td>{{ s.category }}</td>
+          <td>{{ 'Yes' if s.is_delayed else 'No' }}</td>
+          <td>{% if s.photo_path %}<a href="{{ url_for('uploads', filename=s.photo_path) }}" target="_blank">view</a>{% else %}-{% endif %}</td>
+          <td>{% if s.video_path %}<a href="{{ url_for('uploads', filename=s.video_path) }}" target="_blank">view</a>{% else %}-{% endif %}</td>
+          <td>{{ s.essay or '-' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+</div>
+{% endblock %}

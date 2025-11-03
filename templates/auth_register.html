@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="hero-title">OSEL'S PERSONAL FITNESS MONITOR WEBAPP — By CJ</h1>
+<form method="post" class="card">
+  <h2>Register</h2>
+  <label>Name<input type="text" name="name" required /></label>
+  <label>Email<input type="email" name="email" required /></label>
+  <label>Password<input type="password" name="password" required /></label>
+  <button type="submit">Create account</button>
+</form>
+{% endblock %}

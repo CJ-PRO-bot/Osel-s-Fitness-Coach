@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+
+# Envs & secrets
+.env
+.env.*
+venv/
+.venv/
+
+# Flask instance & cache
+instance/
+*.sqlite*
+*.db
+.cache/
+
+# VS Code / IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node (if you ever add frontend bits)
+node_modules/
+
+# Your app's runtime uploads
+static/uploads/
+uploads/
